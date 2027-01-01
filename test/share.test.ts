@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { destinationById, SETTINGS } from "../src/config";
 import type { Poster, PostImage, PostOptions } from "../src/poster";
 import type { Imaging } from "../src/prepare";
-import type { CatalogPhoto } from "../src/safelight";
+import type { CatalogPhoto, RenderedPhoto } from "../src/safelight";
 import { createSaver } from "../src/save";
 import { createSharer, type ShareRequest } from "../src/share";
 import { SIGNED_OUT, type AccountState } from "../src/vault";
@@ -156,5 +156,55 @@ describe("Post", () => {
     const result = await s.run("post", request("bluesky", [photo("a"), photo("bad")]));
     expect(result).toMatchObject({ ok: false, message: expect.stringMatching(/nothing was posted/) });
     expect(posts).toEqual([]);
+  });
+});
+
+describe("photos not made from the whole original", () => {
+  const made = (how: Partial<RenderedPhoto>[]) => {
+    rig.members.export.renderPhotos = async (photos) =>
+      photos.map((ph, i) => ({ photo: ph, blob: new Blob(["x"]), width: 2000, height: 1000, ...how[i] }));
+  };
+
+  it("names them and says what was used, once for photos that share it", async () => {
+    const s = sharer({ pickFolder: "Social" });
+    made([{ standIn: "preview" }, { standIn: "preview" }, { standIn: "decoder" }, { standIn: "smaller" }, { standIn: "incomplete" }, {}]);
+    const result = await s.run("save", request("x", ["a", "b", "c", "d", "e", "f"].map(photo)));
+    expect(result).toMatchObject({ ok: true });
+    expect(result.message).toBe(
+      [
+        "Saved 6 photos for X in Social.",
+        "Used the camera's preview, as Safelight can't open the RAW yet: a.NEF, b.NEF.",
+        "Used a backup decoder, as the usual one failed, so colours and detail may differ: c.NEF.",
+        "Used a smaller version, as the whole photo is too large for this computer: d.NEF.",
+        "Used what could be read, as the file is cut short on disk: e.NEF.",
+      ].join(" "),
+    );
+    expect(rig.notices.at(-1)).toMatchObject({ tone: "warning", message: result.message });
+  });
+
+  it("says so after a post and a copy too", async () => {
+    const { p } = poster();
+    const s = sharer({ poster: p });
+    made([{ standIn: "incomplete" }]);
+    expect((await s.run("post", request("bluesky", [photo("a")]))).message).toBe("Posted 1 photo to Bluesky. Used what could be read, as the file is cut short on disk: a.NEF.");
+    expect((await s.run("copy", request("x", [photo("a")]))).message).toMatch(/your post\. Used what could be read.*: a\.NEF\.$/);
+  });
+
+  it("still names a photo made in a way it has no words for, and shortens a long list", async () => {
+    const s = sharer({ pickFolder: "Social" });
+    made([1, 2, 3, 4, 5].map(() => ({ standIn: "something-new" })));
+    expect((await s.run("save", request("x", ["a", "b", "c", "d", "e"].map(photo)))).message).toMatch(/Not made from the whole photo: a\.NEF, b\.NEF, c\.NEF and 2 more\.$/);
+  });
+
+  it("says nothing more when nothing was saved", async () => {
+    const s = sharer();
+    made([{ standIn: "preview" }]);
+    expect((await s.run("save", request("x", [photo("a")]))).message).toBe("Nothing was saved: no folder was chosen.");
+  });
+
+  it("gives Safelight's own reason when a photo has no image", async () => {
+    const s = sharer({ pickFolder: "Social" });
+    made([{}, { blob: null, width: 0, height: 0, failure: "There isn't enough memory." }]);
+    expect((await s.run("save", request("x", [photo("a"), photo("bad")]))).failed).toEqual([{ name: "bad.NEF", reason: "There isn't enough memory." }]);
   });
 });

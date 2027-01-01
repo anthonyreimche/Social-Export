@@ -1,7 +1,7 @@
 {
   "id": "social-export",
   "name": "Social Export",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Share photos sized and shaped for each social network. Post straight to Bluesky, Mastodon and Pixelfed with alt text, or save files ready for Instagram, Facebook, X and Threads and open the site. Copy one to paste anywhere.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",

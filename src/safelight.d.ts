@@ -5109,6 +5109,13 @@ export interface RenderedPhoto {
     /** The encoded image's pixel size (0 when blob is null). */
     width: number;
     height: number;
+    /** Why there is no image, worded for the user, where that is known. Needs
+     *  Safelight 3.4.0. */
+    failure?: string;
+    /** What the image was made from, when that isn't the original in full:
+     *  "preview", "decoder", "smaller", "incomplete" or a word a later
+     *  Safelight adds. Needs Safelight 3.4.0. */
+    standIn?: string;
 }
 
 /** The settings proPhotoAt8Bit reads. */

@@ -1,4 +1,4 @@
-# Social Export — behaviour (1.0.0)
+# Social Export — behaviour (1.0.1)
 
 Issue: anthonyreimche/SafeLight#213, "Export to Instagram, Facebook, X, etc."
 
@@ -62,6 +62,13 @@ the plan needs more pixels than that render has, it renders again at the size
 needed. It also renders again when the plan needs under three quarters of
 them, so sharpening isn't lost to a big downscale. Smaller downscales draw on
 a canvas with high-quality smoothing.
+
+**Less than the whole photo:** a render's `standIn` (Safelight 3.4.0) says it
+was made from something less than the original: the camera's preview, a backup
+decoder, a smaller version, or a file cut short on disk. The photo is still
+shared. The result then adds one sentence for each kind, naming up to three
+photos, and the notice turns to a warning. A photo with no image gives its
+`failure` as the reason.
 
 ## Posting
 
@@ -159,7 +166,7 @@ doesn't work.
 - opens the site's upload page: instagram.com, facebook.com, x.com/compose/post
   or threads.net.
 
-## Not in 1.0.0
+## Not in 1.0.1
 
 - Direct posting to Instagram, Facebook, X and Threads (1.1.0).
 - Video, scheduling, several accounts per service, Bluesky OAuth.

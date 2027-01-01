@@ -283,8 +283,8 @@ function ee(e) {
 }
 //#endregion
 //#region src/bluesky.ts
-var O = "Bluesky", k = "bluesky.refresh", A = "Your Bluesky sign-in has expired or was removed. Sign in again.", j = "Bluesky didn't accept that handle and app password.", M = "Your account asks for a code from email with its main password. Use an app password instead (Bluesky ▸ Settings ▸ Privacy and security ▸ App passwords).";
-function N(e) {
+var O = "Bluesky", k = "bluesky.refresh", A = "Your Bluesky sign-in has expired or was removed. Sign in again.", j = "Bluesky didn't accept that handle and app password.", te = "Your account asks for a code from email with its main password. Use an app password instead (Bluesky ▸ Settings ▸ Privacy and security ▸ App passwords).";
+function M(e) {
 	if (typeof e != "object" || !e || !("service" in e) || !Array.isArray(e.service)) return null;
 	for (let t of e.service) {
 		if (typeof t != "object" || !t) continue;
@@ -298,7 +298,7 @@ function N(e) {
 	}
 	return null;
 }
-function te(e) {
+function ne(e) {
 	let t = e.get(r.bluesky, null);
 	if (typeof t != "object" || !t) return null;
 	let { handle: n, did: i, pds: a } = t;
@@ -308,8 +308,8 @@ function te(e) {
 		pds: a
 	} : null;
 }
-var P = (e) => e.split("/").pop() ?? "";
-function F(e, t) {
+var N = (e) => e.split("/").pop() ?? "";
+function P(e, t) {
 	let n = e.network.fetch, i = e.stores.create()(() => D), a = null, o = null, s = null, c = (e, t) => `${e}/xrpc/${t}`;
 	async function l(n) {
 		a = null, o = null, e.settings.set(r.bluesky, null), await t.delete(k), i.setState({
@@ -351,9 +351,9 @@ function F(e, t) {
 						password: r.trim()
 					} });
 				} catch (e) {
-					throw e instanceof f && e.code === "AuthFactorTokenRequired" ? new f("refused", M) : e instanceof f && e.status === 401 ? new f("refused", j) : e;
+					throw e instanceof f && e.code === "AuthFactorTokenRequired" ? new f("refused", te) : e instanceof f && e.status === 401 ? new f("refused", j) : e;
 				}
-				let a = N(i.didDoc) ?? o;
+				let a = M(i.didDoc) ?? o;
 				if (!await e.network.requestAccess(a)) throw new f("refused", `Safelight wasn't allowed to reach your Bluesky server, ${a}.`);
 				await d(i, a);
 			} catch (e) {
@@ -365,7 +365,7 @@ function F(e, t) {
 		}
 	}
 	async function m() {
-		let n = te(e.settings);
+		let n = ne(e.settings);
 		n && await t.get(k) && (a = n, i.setState({
 			status: "signed-in",
 			name: `@${n.handle}`,
@@ -441,7 +441,7 @@ function F(e, t) {
 				}
 			}
 		} });
-		return { url: `https://bsky.app/profile/${a?.handle ?? ""}/post/${P(o.uri)}` };
+		return { url: `https://bsky.app/profile/${a?.handle ?? ""}/post/${N(o.uri)}` };
 	}
 	return {
 		id: "bluesky",
@@ -459,15 +459,15 @@ function F(e, t) {
 }
 //#endregion
 //#region src/canvas.ts
-function I(e) {
+function F(e) {
 	let t = e.getContext("2d", { alpha: !1 });
 	if (!t) throw Error("This computer couldn't make a canvas to draw on.");
 	return t.imageSmoothingEnabled = !0, t.imageSmoothingQuality = "high", t;
 }
-var ne = { async compose(e, t, n) {
+var re = { async compose(e, t, n) {
 	let r = await createImageBitmap(e), i = new OffscreenCanvas(t.width, t.height);
 	try {
-		let e = I(i);
+		let e = F(i);
 		e.fillStyle = n, e.fillRect(0, 0, t.width, t.height), e.drawImage(r, t.draw.x, t.draw.y, t.draw.w, t.draw.h);
 	} finally {
 		r.close();
@@ -481,7 +481,7 @@ var ne = { async compose(e, t, n) {
 				quality: n
 			});
 			let a = new OffscreenCanvas(Math.max(1, Math.round(t.width * r)), Math.max(1, Math.round(t.height * r)));
-			return I(a).drawImage(i, 0, 0, a.width, a.height), a.convertToBlob({
+			return F(a).drawImage(i, 0, 0, a.width, a.height), a.convertToBlob({
 				type: e,
 				quality: n
 			});
@@ -491,10 +491,10 @@ var ne = { async compose(e, t, n) {
 		}
 	};
 } };
-async function L(e) {
+async function I(e) {
 	let t = await createImageBitmap(e), n = new OffscreenCanvas(t.width, t.height);
 	try {
-		I(n).drawImage(t, 0, 0);
+		F(n).drawImage(t, 0, 0);
 	} finally {
 		t.close();
 	}
@@ -502,12 +502,12 @@ async function L(e) {
 }
 //#endregion
 //#region src/multipart.ts
-var R = (e) => e.replace(/[\r\n"\\]/g, (e) => e === "\"" ? "%22" : e === "\\" ? "\\\\" : " ");
-function re(e, t = `----SafelightBoundary${crypto.randomUUID().replace(/-/g, "")}`) {
+var L = (e) => e.replace(/[\r\n"\\]/g, (e) => e === "\"" ? "%22" : e === "\\" ? "\\\\" : " ");
+function ie(e, t = `----SafelightBoundary${crypto.randomUUID().replace(/-/g, "")}`) {
 	let n = new TextEncoder(), r = [];
 	for (let i of e) {
-		let e = `--${t}\r\nContent-Disposition: form-data; name="${R(i.name)}"`;
-		"data" in i && (e += `; filename="${R(i.filename)}"\r\nContent-Type: ${i.type}`), r.push(n.encode(`${e}\r\n\r\n`)), r.push("data" in i ? i.data : n.encode(i.value)), r.push(n.encode("\r\n"));
+		let e = `--${t}\r\nContent-Disposition: form-data; name="${L(i.name)}"`;
+		"data" in i && (e += `; filename="${L(i.filename)}"\r\nContent-Type: ${i.type}`), r.push(n.encode(`${e}\r\n\r\n`)), r.push("data" in i ? i.data : n.encode(i.value)), r.push(n.encode("\r\n"));
 	}
 	r.push(n.encode(`--${t}--\r\n`));
 	let i = new Uint8Array(r.reduce((e, t) => e + t.length, 0)), a = 0;
@@ -519,7 +519,7 @@ function re(e, t = `----SafelightBoundary${crypto.randomUUID().replace(/-/g, "")
 }
 //#endregion
 //#region src/mastodon.ts
-var z = {
+var R = {
 	mastodon: {
 		name: "Mastodon",
 		scopes: "read:accounts write:media write:statuses",
@@ -533,20 +533,20 @@ var z = {
 		settings: r.pixelfed,
 		maxBytes: 15728640
 	}
-}, B = "http://127.0.0.1", V = "Safelight", H = "https://github.com/anthonyreimche/SafeLight", U = 3e4, W = 1e3, G = (e, t) => new Promise((n, r) => {
+}, z = "http://127.0.0.1", B = "Safelight", V = "https://github.com/anthonyreimche/SafeLight", H = 3e4, U = 1e3, W = (e, t) => new Promise((n, r) => {
 	let i = setTimeout(n, e);
 	t?.addEventListener("abort", () => {
 		clearTimeout(i), r(new f("cancelled", "Stopped."));
 	}, { once: !0 });
-}), K = (e) => btoa(String.fromCharCode(...e)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), q = (e = 32) => K(crypto.getRandomValues(new Uint8Array(e)));
-async function J() {
-	let e = q(64), t = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e));
+}), G = (e) => btoa(String.fromCharCode(...e)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), K = (e = 32) => G(crypto.getRandomValues(new Uint8Array(e)));
+async function q() {
+	let e = K(64), t = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e));
 	return {
 		verifier: e,
-		challenge: K(new Uint8Array(t))
+		challenge: G(new Uint8Array(t))
 	};
 }
-function Y(e, t) {
+function J(e, t) {
 	let n = e.get(t, null);
 	if (typeof n != "object" || !n) return null;
 	let { origin: r, acct: i } = n;
@@ -555,13 +555,13 @@ function Y(e, t) {
 		acct: i
 	} : null;
 }
-function X(e, ...t) {
+function Y(e, ...t) {
 	let n = e;
 	for (let e of t) n = typeof n == "object" && n ? n[e] : void 0;
 	return typeof n == "number" && n > 0 ? n : void 0;
 }
-function Z(e, t, n, r = G) {
-	let i = z[n], a = i.name, o = `Your ${a} sign-in has expired or was removed. Sign in again.`, s = e.network.fetch, c = e.stores.create()(() => D), l = `${n}.client`, u = `${n}.token`, p = null, m = null, _ = null;
+function X(e, t, n, r = W) {
+	let i = R[n], a = i.name, o = `Your ${a} sign-in has expired or was removed. Sign in again.`, s = e.network.fetch, c = e.stores.create()(() => D), l = `${n}.client`, u = `${n}.token`, p = null, m = null, _ = null;
 	async function v(n) {
 		p = null, _ = null, e.settings.set(i.settings, null), await t.delete(u), c.setState({
 			...D,
@@ -575,10 +575,10 @@ function Z(e, t, n, r = G) {
 			if (t.origin === e && t.clientId) return t;
 		} catch {}
 		let o = await h(s, a, `${e}/api/v1/apps`, { form: {
-			client_name: V,
-			redirect_uris: B,
+			client_name: B,
+			redirect_uris: z,
 			scopes: i.scopes,
-			website: H
+			website: V
 		} }), c = {
 			origin: e,
 			clientId: o.client_id,
@@ -587,7 +587,7 @@ function Z(e, t, n, r = G) {
 		return await t.set(l, JSON.stringify(c)), c;
 	}
 	async function b(t, n) {
-		let { verifier: r, challenge: o } = await J(), c = q(), l = "", u = await e.network.authorizeInBrowser((e) => {
+		let { verifier: r, challenge: o } = await q(), c = K(), l = "", u = await e.network.authorizeInBrowser((e) => {
 			l = e;
 			let n = new URLSearchParams({
 				client_id: t.clientId,
@@ -665,7 +665,7 @@ function Z(e, t, n, r = G) {
 		}
 	}
 	async function S() {
-		let n = Y(e.settings, i.settings);
+		let n = J(e.settings, i.settings);
 		n && await t.get(u) && (p = n, c.setState({
 			status: "signed-in",
 			name: n.acct,
@@ -700,16 +700,16 @@ function Z(e, t, n, r = G) {
 		for (let t of ["/api/v2/instance", "/api/v1/instance"]) try {
 			let n = await h(s, a, `${p.origin}${t}`), r = ["configuration"];
 			return _ = {
-				maxPhotos: X(n, ...r, "statuses", "max_media_attachments") ?? e.maxPhotos,
-				maxText: X(n, ...r, "statuses", "max_characters") ?? X(n, "max_toot_chars") ?? e.maxText,
-				maxBytes: X(n, ...r, "media_attachments", "image_size_limit") ?? e.maxBytes,
-				maxPixels: X(n, ...r, "media_attachments", "image_matrix_limit") ?? e.maxPixels
+				maxPhotos: Y(n, ...r, "statuses", "max_media_attachments") ?? e.maxPhotos,
+				maxText: Y(n, ...r, "statuses", "max_characters") ?? Y(n, "max_toot_chars") ?? e.maxText,
+				maxBytes: Y(n, ...r, "media_attachments", "image_size_limit") ?? e.maxBytes,
+				maxPixels: Y(n, ...r, "media_attachments", "image_matrix_limit") ?? e.maxPixels
 			}, _;
 		} catch {}
 		return e;
 	}
 	async function T(e, t, n) {
-		let { body: i, contentType: o } = re([{
+		let { body: i, contentType: o } = ie([{
 			name: "file",
 			filename: t,
 			type: e.blob.type || "image/jpeg",
@@ -730,9 +730,9 @@ function Z(e, t, n, r = G) {
 			if (!(e instanceof f && e.status === 404)) throw e;
 			c = await C("/api/v1/media", s);
 		}
-		for (let e = 0; !c.url; e += W) {
-			if (e >= U) throw new f("busy", `${a} is still processing a photo. Try again in a minute.`);
-			await r(W, n), c = await C(`/api/v1/media/${encodeURIComponent(c.id)}`, { signal: n });
+		for (let e = 0; !c.url; e += U) {
+			if (e >= H) throw new f("busy", `${a} is still processing a photo. Try again in a minute.`);
+			await r(U, n), c = await C(`/api/v1/media/${encodeURIComponent(c.id)}`, { signal: n });
 		}
 		return c.id;
 	}
@@ -745,7 +745,7 @@ function Z(e, t, n, r = G) {
 			r.push(await T(i, `photo-${n + 1}.jpg`, t.signal));
 		}
 		let i = t.warning?.trim() ?? "", o = await C("/api/v1/statuses", {
-			headers: { "Idempotency-Key": q(16) },
+			headers: { "Idempotency-Key": K(16) },
 			json: {
 				status: t.text.trim(),
 				media_ids: r,
@@ -769,25 +769,25 @@ function Z(e, t, n, r = G) {
 }
 //#endregion
 //#region src/save.ts
-var ie = "social-export", ae = {
+var ae = "social-export", oe = {
 	gone: "The folder for shared photos isn't there any more. Choose another.",
 	unwritable: "Safelight can't write into the folder for shared photos. Choose another.",
 	unknown: "Choose a folder for shared photos."
 };
-async function oe(e) {
+async function se(e) {
 	let t = /* @__PURE__ */ new Set();
 	for await (let n of e.keys()) t.add(n.toLowerCase());
 	return t;
 }
-function se(e, t) {
+function ce(e, t) {
 	let n = t.lastIndexOf("."), [r, i] = n > 0 ? [t.slice(0, n), t.slice(n)] : [t, ""], a = t;
 	for (let t = 2; e.has(a.toLowerCase()); t++) a = `${r} (${t})${i}`;
 	return e.add(a.toLowerCase()), a;
 }
-function ce(e) {
+function le(e) {
 	let t = () => e.settings.get(r.folder, null);
 	async function n() {
-		let n = t(), i = await e.project.pickKeptDirectory(ie, n);
+		let n = t(), i = await e.project.pickKeptDirectory(ae, n);
 		return i ? (e.settings.set(r.folder, i.token), n && n !== i.token && await e.project.forgetKeptDirectory(n).catch(() => {}), i.folder) : null;
 	}
 	async function i() {
@@ -797,7 +797,7 @@ function ce(e) {
 			if ("folder" in t) return t.folder;
 			await e.ui.alertDialog({
 				title: "Folder for shared photos",
-				message: ae[t.problem]
+				message: oe[t.problem]
 			});
 		}
 		return n();
@@ -811,9 +811,9 @@ function ce(e) {
 	async function o(t) {
 		let n = await i();
 		if (!n) return null;
-		let r = [], a = await oe(n);
+		let r = [], a = await se(n);
 		for (let e of t) {
-			let t = se(a, e.name), i = await (await n.getFileHandle(t, { create: !0 })).createWritable();
+			let t = ce(a, e.name), i = await (await n.getFileHandle(t, { create: !0 })).createWritable();
 			try {
 				await i.write(e.blob);
 			} finally {
@@ -836,8 +836,8 @@ function ce(e) {
 }
 //#endregion
 //#region src/plan.ts
-var le = .005, ue = .75, de = (e, t, n) => Math.min(n, Math.max(t, e));
-function fe(e, t, n, r, i) {
+var ue = .005, de = .75, fe = (e, t, n) => Math.min(n, Math.max(t, e));
+function pe(e, t, n, r, i) {
 	let a, o;
 	if (e.width) a = e.width, o = Math.round(a / t);
 	else {
@@ -850,8 +850,8 @@ function fe(e, t, n, r, i) {
 	}
 	return [a, o];
 }
-function pe(e, t, n, r) {
-	let i = t / n, a = de(i, e.minAspect, e.maxAspect), o = Math.abs(a / i - 1) <= le, [s, c] = fe(e, o ? i : a, t, n, o);
+function Z(e, t, n, r) {
+	let i = t / n, a = fe(i, e.minAspect, e.maxAspect), o = Math.abs(a / i - 1) <= ue, [s, c] = pe(e, o ? i : a, t, n, o);
 	if (o) return {
 		width: s,
 		height: c,
@@ -880,7 +880,7 @@ function me(e) {
 	return e.width ? Math.round(e.width / Math.min(1, e.minAspect || 1)) : e.longEdge ?? 2048;
 }
 function he(e, t, n) {
-	return n > 1.005 || n < ue ? Math.ceil(Math.max(e, t) * n) : null;
+	return n > 1.005 || n < de ? Math.ceil(Math.max(e, t) * n) : null;
 }
 //#endregion
 //#region src/prepare.ts
@@ -925,7 +925,7 @@ async function Se(e, t, n, r) {
 	for (let r of e) {
 		let e = s.get(r.id);
 		if (!e?.blob) continue;
-		let i = he(e.width, e.height, pe(t, e.width, e.height, n.fit).scale);
+		let i = he(e.width, e.height, Z(t, e.width, e.height, n.fit).scale);
 		i !== null && c.set(i, [...c.get(i) ?? [], r]);
 	}
 	for (let [e, t] of c) {
@@ -939,20 +939,21 @@ async function Se(e, t, n, r) {
 		if (!u?.blob) {
 			a.push({
 				name: i(c),
-				reason: ve
+				reason: u?.failure ?? ve
 			}), r.onProgress?.(o + 1, e.length);
 			continue;
 		}
 		let d = null;
 		try {
-			d = await r.imaging.compose(u.blob, pe(t, u.width, u.height, n.fit), n.border);
+			d = await r.imaging.compose(u.blob, Z(t, u.width, u.height, n.fit), n.border);
 			let e = await be(d, t.maxBytes);
 			l.push({
 				photo: c,
 				name: xe(i(c), t.id),
 				blob: e.blob,
 				width: e.width,
-				height: e.height
+				height: e.height,
+				standIn: u.standIn
 			});
 		} catch (e) {
 			a.push({
@@ -971,15 +972,31 @@ async function Se(e, t, n, r) {
 }
 //#endregion
 //#region src/share.ts
-var Q = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`, Ce = {
+var Q = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`, Ce = 3;
+function we(e) {
+	let t = e.length - Ce;
+	return t > 0 ? `${e.slice(0, Ce).join(", ")} and ${t} more` : e.join(", ");
+}
+var Te = /* @__PURE__ */ new Map([
+	["preview", "Used the camera's preview, as Safelight can't open the RAW yet"],
+	["decoder", "Used a backup decoder, as the usual one failed, so colours and detail may differ"],
+	["smaller", "Used a smaller version, as the whole photo is too large for this computer"],
+	["incomplete", "Used what could be read, as the file is cut short on disk"]
+]);
+function Ee(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	for (let { standIn: r, photo: i } of e) r && n.set(r, [...n.get(r) ?? [], t(i)]);
+	return [...n].map(([e, t]) => `${Te.get(e) ?? "Not made from the whole photo"}: ${we(t)}.`);
+}
+var De = {
 	update: () => {},
 	close: () => {}
 };
-function we(e) {
+function Oe(e) {
 	let t = e.ui;
-	return "notify" in t && typeof t.notify == "function" ? (e) => t.notify?.(e) ?? Ce : () => Ce;
+	return "notify" in t && typeof t.notify == "function" ? (e) => t.notify?.(e) ?? De : () => De;
 }
-function Te({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
+function ke({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
 	let a = e.stores.create()(() => ({
 		busy: null,
 		last: null
@@ -1044,10 +1061,10 @@ function Te({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
 			busy: n,
 			last: null
 		});
-		let u = we(e)({
+		let u = Oe(e)({
 			message: `Preparing ${Q(i.photos.length, "photo")} for ${i.destination.service}…`,
 			progress: 0
-		}), d;
+		}), d = (t) => e.catalog.photoDisplayName(t), p, m = [];
 		try {
 			let r = await c(n, i, l), a = await Se(i.photos, r, {
 				fit: i.fit,
@@ -1055,7 +1072,7 @@ function Te({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
 			}, {
 				render: (t, n) => e.export.renderPhotos(t, n, void 0, { signal: o?.signal }),
 				imaging: t,
-				nameOf: (t) => e.catalog.photoDisplayName(t),
+				nameOf: d,
 				signal: o.signal,
 				onProgress: (e, t) => u.update({ progress: e / t * (n === "post" ? .5 : .9) })
 			});
@@ -1065,25 +1082,25 @@ function Te({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
 			n === "post" && u.update({
 				message: `Posting to ${i.destination.service}…`,
 				progress: .6
-			}), d = {
+			}), p = {
 				...await s(n, i, a.ready, l),
 				failed: a.failed
-			}, a.failed.length && (d.message += ` ${Q(a.failed.length, "photo")} couldn't be prepared.`);
+			}, p.ok && (m = Ee(a.ready, d)), a.failed.length && (p.message += ` ${Q(a.failed.length, "photo")} couldn't be prepared.`), m.length && (p.message += ` ${m.join(" ")}`);
 		} catch (e) {
-			d = {
+			p = {
 				ok: !1,
 				message: e instanceof f && e.kind === "cancelled" ? "Stopped." : _(e),
 				failed: []
 			};
 		}
 		return u.update({
-			message: d.message,
+			message: p.message,
 			progress: null,
-			tone: d.ok ? d.failed.length ? "warning" : "success" : "error"
+			tone: p.ok ? p.failed.length || m.length ? "warning" : "success" : "error"
 		}), a.setState({
 			busy: null,
-			last: d
-		}), o = null, d;
+			last: p
+		}), o = null, p;
 	}
 	return {
 		store: a,
@@ -1091,12 +1108,12 @@ function Te({ api: e, imaging: t, saver: n, posters: r, copy: i }) {
 		cancel: () => o?.abort()
 	};
 }
-async function Ee(e) {
+async function Ae(e) {
 	await navigator.clipboard.write([new ClipboardItem({ "image/png": e })]);
 }
 //#endregion
 //#region src/ShareWindow.tsx
-var De = [
+var je = [
 	{
 		value: "public",
 		label: "Public"
@@ -1109,14 +1126,14 @@ var De = [
 		value: "private",
 		label: "Followers only"
 	}
-], Oe = (e) => e.minAspect > 0 || Number.isFinite(e.maxAspect), ke = (e, t) => Math.min(e.maxAspect, Math.max(e.minAspect, t));
+], Me = (e) => e.minAspect > 0 || Number.isFinite(e.maxAspect), Ne = (e, t) => Math.min(e.maxAspect, Math.max(e.minAspect, t));
 function $(t, n, r) {
 	let [i, a] = e.useState(() => t.settings.get(n, r));
 	return [i, e.useCallback((e) => {
 		a(e), t.settings.set(n, e);
 	}, [t, n])];
 }
-function Ae(t) {
+function Pe(t) {
 	let { api: n } = t, { Button: i, Select: a, TextInput: d, TextArea: f, SegmentedControl: p, Section: m, Stack: h, Row: g, ProgressBar: _, tokens: v } = n.ui, y = {
 		margin: 0,
 		fontSize: 11,
@@ -1143,7 +1160,7 @@ function Ae(t) {
 		e.useEffect(() => {
 			t.thumbnailUrl || n.catalog.requestThumbnail(t.id);
 		}, [t.id, t.thumbnailUrl]);
-		let c = ke(r, o), l = c >= 1 ? {
+		let c = Ne(r, o), l = c >= 1 ? {
 			width: 72,
 			height: 72 / c
 		} : {
@@ -1151,7 +1168,7 @@ function Ae(t) {
 			height: 72
 		};
 		return /* @__PURE__ */ e.createElement("div", {
-			title: Oe(r) ? `As ${r.service} will show it` : void 0,
+			title: Me(r) ? `As ${r.service} will show it` : void 0,
 			style: {
 				...l,
 				flex: "none",
@@ -1299,22 +1316,22 @@ function Ae(t) {
 		}, n ? "Change folder" : "Choose folder"));
 	}
 	return function() {
-		let T = x(), [k, A] = $(n, r.destination, s), [j, M] = $(n, r.fit, "border"), [N, te] = $(n, r.border, "white"), [P, F] = $(n, r.visibility, "public"), [I, ne] = e.useState(""), [L, R] = e.useState(""), [re, z] = e.useState({}), B = t.sharer.store((e) => e.busy), V = t.sharer.store((e) => e.last), H = c(k), U = D(H), W = {
+		let T = x(), [k, A] = $(n, r.destination, s), [j, te] = $(n, r.fit, "border"), [M, ne] = $(n, r.border, "white"), [N, P] = $(n, r.visibility, "public"), [F, re] = e.useState(""), [I, L] = e.useState(""), [ie, R] = e.useState({}), z = t.sharer.store((e) => e.busy), B = t.sharer.store((e) => e.last), V = c(k), H = D(V), U = {
 			bluesky: t.bluesky.store((e) => e.status),
 			mastodon: t.mastodon.store((e) => e.status),
 			pixelfed: t.pixelfed.store((e) => e.status)
-		}, G = H.delivery.kind === "post" && W[H.delivery.service] === "signed-in", K = ee(U, G) ?? (H.id === "bluesky" ? u.maxText : null), q = l[N] ?? l.white, J = (e) => re[e.id] ?? e.exif?.imageDescription ?? "", Y = E(I.trim()), X = K !== null && Y > K, Z = (e) => void t.sharer.run(e, {
+		}, W = V.delivery.kind === "post" && U[V.delivery.service] === "signed-in", G = ee(H, W) ?? (V.id === "bluesky" ? u.maxText : null), K = l[M] ?? l.white, q = (e) => ie[e.id] ?? e.exif?.imageDescription ?? "", J = E(F.trim()), Y = G !== null && J > G, X = (e) => void t.sharer.run(e, {
 			photos: T,
-			destination: H,
+			destination: V,
 			fit: j,
-			border: q,
-			alt: Object.fromEntries(T.map((e) => [e.id, J(e)])),
+			border: K,
+			alt: Object.fromEntries(T.map((e) => [e.id, q(e)])),
 			post: {
-				text: I,
-				visibility: P,
-				warning: H.id === "bluesky" ? void 0 : L
+				text: F,
+				visibility: N,
+				warning: V.id === "bluesky" ? void 0 : I
 			}
-		}), ie = [{
+		}), ae = [{
 			title: "Post from Safelight",
 			items: o.filter((e) => e.delivery.kind === "post").map((e) => ({
 				value: e.id,
@@ -1344,9 +1361,9 @@ function Ae(t) {
 			align: "flex-start"
 		}, /* @__PURE__ */ e.createElement(S, {
 			photo: t,
-			dest: H,
+			dest: V,
 			fit: j,
-			border: q
+			border: K
 		}), /* @__PURE__ */ e.createElement(h, {
 			gap: 4,
 			style: {
@@ -1358,13 +1375,13 @@ function Ae(t) {
 			overflow: "hidden",
 			textOverflow: "ellipsis",
 			whiteSpace: "nowrap"
-		} }, n.catalog.photoDisplayName(t)), U ? /* @__PURE__ */ e.createElement(f, {
+		} }, n.catalog.photoDisplayName(t)), H ? /* @__PURE__ */ e.createElement(f, {
 			"aria-label": `Alt text for ${t.filename}`,
 			placeholder: "Alt text",
 			title: "Describes the photo for people who can't see it. Starts from the photo's caption.",
 			rows: 2,
-			value: J(t),
-			onChange: (e) => z((n) => ({
+			value: q(t),
+			onChange: (e) => R((n) => ({
 				...n,
 				[t.id]: e
 			}))
@@ -1375,17 +1392,17 @@ function Ae(t) {
 			padding: 12
 		} }, /* @__PURE__ */ e.createElement(h, { gap: 12 }, /* @__PURE__ */ e.createElement(m, { title: "Destination" }, /* @__PURE__ */ e.createElement(h, { gap: 8 }, /* @__PURE__ */ e.createElement(a, {
 			ariaLabel: "Destination",
-			value: H.id,
+			value: V.id,
 			onChange: A,
-			groups: ie
-		}), Oe(H) ? /* @__PURE__ */ e.createElement(g, {
+			groups: ae
+		}), Me(V) ? /* @__PURE__ */ e.createElement(g, {
 			gap: 8,
 			align: "center",
 			wrap: !0
 		}, /* @__PURE__ */ e.createElement("span", { title: "What fills the frame when a photo's shape isn't one the destination shows" }, /* @__PURE__ */ e.createElement(p, {
 			size: "sm",
 			value: j,
-			onChange: (e) => M(e === "crop" ? "crop" : "border"),
+			onChange: (e) => te(e === "crop" ? "crop" : "border"),
 			options: [{
 				value: "border",
 				label: "Border"
@@ -1395,8 +1412,8 @@ function Ae(t) {
 			}]
 		})), j === "border" ? /* @__PURE__ */ e.createElement("span", { title: "Border colour" }, /* @__PURE__ */ e.createElement(p, {
 			size: "sm",
-			value: N,
-			onChange: (e) => te(e in l ? e : "white"),
+			value: M,
+			onChange: (e) => ne(e in l ? e : "white"),
 			options: [
 				{
 					value: "white",
@@ -1411,34 +1428,34 @@ function Ae(t) {
 					label: "Black"
 				}
 			]
-		})) : null) : null)), H.delivery.kind === "post" ? /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(m, { title: "Account" }, H.delivery.service === "bluesky" ? /* @__PURE__ */ e.createElement(C, null) : /* @__PURE__ */ e.createElement(w, {
-			service: H.delivery.service === "mastodon" ? t.mastodon : t.pixelfed,
-			example: H.delivery.service === "mastodon" ? "mastodon.social" : "pixelfed.social"
+		})) : null) : null)), V.delivery.kind === "post" ? /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(m, { title: "Account" }, V.delivery.service === "bluesky" ? /* @__PURE__ */ e.createElement(C, null) : /* @__PURE__ */ e.createElement(w, {
+			service: V.delivery.service === "mastodon" ? t.mastodon : t.pixelfed,
+			example: V.delivery.service === "mastodon" ? "mastodon.social" : "pixelfed.social"
 		})), /* @__PURE__ */ e.createElement(m, {
 			title: "Post",
-			right: K === null ? null : /* @__PURE__ */ e.createElement("span", { style: {
+			right: G === null ? null : /* @__PURE__ */ e.createElement("span", { style: {
 				...y,
-				color: X ? v.labelRed : v.textMuted
-			} }, `${Y} / ${K}`)
+				color: Y ? v.labelRed : v.textMuted
+			} }, `${J} / ${G}`)
 		}, /* @__PURE__ */ e.createElement(h, { gap: 6 }, /* @__PURE__ */ e.createElement(f, {
 			"aria-label": "Post text",
 			placeholder: "Say something about it",
 			rows: 4,
-			value: I,
-			onChange: ne
-		}), H.id === "bluesky" ? null : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(a, {
+			value: F,
+			onChange: re
+		}), V.id === "bluesky" ? null : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(a, {
 			ariaLabel: "Who can see it",
 			title: "Who can see the post",
-			value: P,
-			onChange: (e) => F(e),
-			options: De
+			value: N,
+			onChange: (e) => P(e),
+			options: je
 		}), /* @__PURE__ */ e.createElement(d, {
 			"aria-label": "Content warning",
 			placeholder: "Content warning (optional)",
 			title: "Hides the photos behind this text until someone opens them",
-			value: L,
-			onChange: R
-		}))))) : /* @__PURE__ */ e.createElement(m, { title: "Folder" }, /* @__PURE__ */ e.createElement(O, null)), /* @__PURE__ */ e.createElement(h, { gap: 6 }, B ? /* @__PURE__ */ e.createElement(g, {
+			value: I,
+			onChange: L
+		}))))) : /* @__PURE__ */ e.createElement(m, { title: "Folder" }, /* @__PURE__ */ e.createElement(O, null)), /* @__PURE__ */ e.createElement(h, { gap: 6 }, z ? /* @__PURE__ */ e.createElement(g, {
 			gap: 8,
 			align: "center"
 		}, /* @__PURE__ */ e.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ e.createElement(_, {
@@ -1450,63 +1467,63 @@ function Ae(t) {
 		}, "Stop")) : /* @__PURE__ */ e.createElement(g, {
 			gap: 6,
 			wrap: !0
-		}, U ? /* @__PURE__ */ e.createElement(i, {
+		}, H ? /* @__PURE__ */ e.createElement(i, {
 			variant: "primary",
-			disabled: !G || X,
-			onClick: () => Z("post"),
-			title: G ? void 0 : `Sign in to ${H.service} first`
+			disabled: !W || Y,
+			onClick: () => X("post"),
+			title: W ? void 0 : `Sign in to ${V.service} first`
 		}, T.length > 1 ? `Post ${T.length} photos` : "Post") : /* @__PURE__ */ e.createElement(i, {
 			variant: "primary",
-			onClick: () => Z("save-open"),
-			title: `Saves the photos, shows them in your file manager and opens ${H.service}`
-		}, "Save and open ", H.service), U ? null : /* @__PURE__ */ e.createElement(i, {
-			onClick: () => Z("save"),
+			onClick: () => X("save-open"),
+			title: `Saves the photos, shows them in your file manager and opens ${V.service}`
+		}, "Save and open ", V.service), H ? null : /* @__PURE__ */ e.createElement(i, {
+			onClick: () => X("save"),
 			title: "Saves the photos without opening the site"
 		}, "Save"), /* @__PURE__ */ e.createElement(i, {
-			onClick: () => Z("copy"),
+			onClick: () => X("copy"),
 			disabled: T.length !== 1,
 			title: T.length === 1 ? "Copies the photo, sized for this destination, to paste into a post" : "Copy takes one photo at a time"
-		}, "Copy")), V && !B ? /* @__PURE__ */ e.createElement(g, {
+		}, "Copy")), B && !z ? /* @__PURE__ */ e.createElement(g, {
 			gap: 6,
 			align: "center",
 			wrap: !0
 		}, /* @__PURE__ */ e.createElement("p", { style: {
 			...y,
-			color: V.ok ? v.textSecondary : v.labelRed
-		} }, V.message), V.url ? /* @__PURE__ */ e.createElement(i, {
+			color: B.ok ? v.textSecondary : v.labelRed
+		} }, B.message), B.url ? /* @__PURE__ */ e.createElement(i, {
 			size: "sm",
 			variant: "ghost",
-			onClick: () => window.open(V.url ?? "", "_blank")
-		}, "Open post") : null) : null, V?.failed.length ? /* @__PURE__ */ e.createElement("ul", { style: {
+			onClick: () => window.open(B.url ?? "", "_blank")
+		}, "Open post") : null) : null, B?.failed.length ? /* @__PURE__ */ e.createElement("ul", { style: {
 			...b,
 			paddingLeft: 14,
 			margin: 0
-		} }, V.failed.map((t, n) => /* @__PURE__ */ e.createElement("li", { key: `${t.name}-${n}` }, t.name, ": ", t.reason))) : null)))) : /* @__PURE__ */ e.createElement("div", { style: { padding: 24 } }, /* @__PURE__ */ e.createElement("p", { style: y }, "Select photos in the Library to share them."));
+		} }, B.failed.map((t, n) => /* @__PURE__ */ e.createElement("li", { key: `${t.name}-${n}` }, t.name, ": ", t.reason))) : null)))) : /* @__PURE__ */ e.createElement("div", { style: { padding: 24 } }, /* @__PURE__ */ e.createElement("p", { style: y }, "Select photos in the Library to share them."));
 	};
 }
 //#endregion
 //#region src/service.ts
-var je = `${n}.share`, Me = `${n}.share`, Ne = `${n}.share`, Pe = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M12 2.6l4.7 4.7-1.4 1.4L13 6.4V15h-2V6.4L8.7 8.7 7.3 7.3z\"/><path d=\"M5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V11a1 1 0 011-1z\"/></svg>";
-function Fe(e, t = {}) {
-	let n = ee(e.secrets), r = F(e, n), i = Z(e, n, "mastodon"), a = Z(e, n, "pixelfed"), o = ce(e), s = Te({
+var Fe = `${n}.share`, Ie = `${n}.share`, Le = `${n}.share`, Re = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M12 2.6l4.7 4.7-1.4 1.4L13 6.4V15h-2V6.4L8.7 8.7 7.3 7.3z\"/><path d=\"M5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V11a1 1 0 011-1z\"/></svg>";
+function ze(e, t = {}) {
+	let n = ee(e.secrets), r = P(e, n), i = X(e, n, "mastodon"), a = X(e, n, "pixelfed"), o = le(e), s = ke({
 		api: e,
-		imaging: t.imaging ?? ne,
+		imaging: t.imaging ?? re,
 		saver: o,
 		posters: {
 			bluesky: r,
 			mastodon: i,
 			pixelfed: a
 		},
-		copy: t.copy ?? (async (e) => Ee(await L(e)))
+		copy: t.copy ?? (async (e) => Ae(await I(e)))
 	}), c = e.stores.create()(() => ({ ids: null }));
 	function l(t) {
-		c.setState({ ids: t }), e.windows.open(je);
+		c.setState({ ids: t }), e.windows.open(Fe);
 	}
 	function u() {
 		e.registerWindow({
-			id: je,
+			id: Fe,
 			title: "Share",
-			component: Ae({
+			component: Pe({
 				api: e,
 				sharer: s,
 				saver: o,
@@ -1517,13 +1534,13 @@ function Fe(e, t = {}) {
 			}),
 			maximizable: !0
 		}), e.registerGridMenuItem({
-			id: Me,
+			id: Ie,
 			label: (e) => e.length > 1 ? `Share ${e.length} photos…` : "Share…",
 			onClick: (e) => l(e)
 		}), e.registerTopBarButton({
-			id: Ne,
+			id: Le,
 			label: "Share",
-			svg: Pe,
+			svg: Re,
 			onClick: () => l(null)
 		});
 	}
@@ -1549,12 +1566,12 @@ function Fe(e, t = {}) {
 }
 //#endregion
 //#region src/index.tsx
-function Ie(e, n) {
+function Be(e, n) {
 	t(e);
-	let r = Fe(e, n);
+	let r = ze(e, n);
 	r.register(), r.restore();
 }
 //#endregion
-export { Ie as activate };
+export { Be as activate };
 
 //# sourceMappingURL=index.js.map

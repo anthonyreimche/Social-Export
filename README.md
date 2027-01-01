@@ -31,6 +31,10 @@ They are rendered from your edits with your export sharpening and any export
 add-ons, such as a watermark. They are made as small as each service needs,
 so it recompresses them less.
 
+When a photo can't be rendered, or isn't made from the whole original (the
+camera's preview of a RAW Safelight can't open yet, say), the message at the
+end names it and says why. Needs Safelight 3.4.0 or later.
+
 | Destination | Shape | Size |
 |---|---|---|
 | Instagram: its own shape | 4:5 to 1.91:1 | 1080 wide |

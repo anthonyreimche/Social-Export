@@ -32,6 +32,9 @@ export interface PreparedPhoto {
   blob: Blob;
   width: number;
   height: number;
+  /** What the photo was rendered from, when that isn't the whole original
+   *  (RenderedPhoto.standIn). */
+  standIn?: string;
 }
 
 export interface Failure {
@@ -112,7 +115,7 @@ export async function preparePhotos(
     if (deps.signal?.aborted) break;
     const r = renders.get(photo.id);
     if (!r?.blob) {
-      failed.push({ name: nameOf(photo), reason: RENDER_FAILED });
+      failed.push({ name: nameOf(photo), reason: r?.failure ?? RENDER_FAILED });
       deps.onProgress?.(i + 1, photos.length);
       continue;
     }
@@ -120,7 +123,7 @@ export async function preparePhotos(
     try {
       surface = await deps.imaging.compose(r.blob, planFrame(dest, r.width, r.height, look.fit), look.border);
       const out = await fitToBytes(surface, dest.maxBytes);
-      ready.push({ photo, name: outputName(nameOf(photo), dest.id), blob: out.blob, width: out.width, height: out.height });
+      ready.push({ photo, name: outputName(nameOf(photo), dest.id), blob: out.blob, width: out.width, height: out.height, standIn: r.standIn });
     } catch (error) {
       failed.push({ name: nameOf(photo), reason: reasonOf(error) });
     } finally {

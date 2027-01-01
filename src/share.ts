@@ -45,6 +45,29 @@ export interface ShareDeps {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+const MAX_NAMES = 3;
+
+function nameList(names: string[]): string {
+  const more = names.length - MAX_NAMES;
+  return more > 0 ? `${names.slice(0, MAX_NAMES).join(", ")} and ${more} more` : names.join(", ");
+}
+
+/** What a photo not made from the whole original was made from, by
+ *  Safelight's word for it. */
+const MADE_FROM = new Map([
+  ["preview", "Used the camera's preview, as Safelight can't open the RAW yet"],
+  ["decoder", "Used a backup decoder, as the usual one failed, so colours and detail may differ"],
+  ["smaller", "Used a smaller version, as the whole photo is too large for this computer"],
+  ["incomplete", "Used what could be read, as the file is cut short on disk"],
+]);
+
+/** A sentence for each stand-in among `ready`, naming its photos. */
+function standInNotes(ready: PreparedPhoto[], nameOf: (photo: CatalogPhoto) => string): string[] {
+  const names = new Map<string, string[]>();
+  for (const { standIn, photo } of ready) if (standIn) names.set(standIn, [...(names.get(standIn) ?? []), nameOf(photo)]);
+  return [...names].map(([kind, of]) => `${MADE_FROM.get(kind) ?? "Not made from the whole photo"}: ${nameList(of)}.`);
+}
+
 export interface NoticeOptions {
   message: string;
   tone?: "info" | "success" | "warning" | "error";
@@ -105,13 +128,15 @@ export function createSharer({ api, imaging, saver, posters, copy }: ShareDeps) 
     controller = new AbortController();
     store.setState({ busy: action, last: null });
     const notice = noticeOf(api)({ message: `Preparing ${plural(req.photos.length, "photo")} for ${req.destination.service}…`, progress: 0 });
+    const nameOf = (p: CatalogPhoto) => api.catalog.photoDisplayName(p);
     let result: ShareResult;
+    let notes: string[] = [];
     try {
       const destination = await check(action, req, poster);
       const prepared = await preparePhotos(req.photos, destination, { fit: req.fit, border: req.border }, {
         render: (photos, settings) => api.export.renderPhotos(photos, settings, undefined, { signal: controller?.signal }),
         imaging,
-        nameOf: (p) => api.catalog.photoDisplayName(p),
+        nameOf,
         signal: controller.signal,
         onProgress: (done, total) => notice.update({ progress: (done / total) * (action === "post" ? 0.5 : 0.9) }),
       });
@@ -121,12 +146,14 @@ export function createSharer({ api, imaging, saver, posters, copy }: ShareDeps) 
       if (action === "post") notice.update({ message: `Posting to ${req.destination.service}…`, progress: 0.6 });
       // Uploads stop on Stop; the post itself, once sent, isn't taken back.
       result = { ...(await deliver(action, req, prepared.ready, poster)), failed: prepared.failed };
+      if (result.ok) notes = standInNotes(prepared.ready, nameOf);
       if (prepared.failed.length) result.message += ` ${plural(prepared.failed.length, "photo")} couldn't be prepared.`;
+      if (notes.length) result.message += ` ${notes.join(" ")}`;
     } catch (error) {
       const stopped = error instanceof ServiceError && error.kind === "cancelled";
       result = { ok: false, message: stopped ? "Stopped." : reasonOf(error), failed: [] };
     }
-    notice.update({ message: result.message, progress: null, tone: result.ok ? (result.failed.length ? "warning" : "success") : "error" });
+    notice.update({ message: result.message, progress: null, tone: result.ok ? (result.failed.length || notes.length ? "warning" : "success") : "error" });
     store.setState({ busy: null, last: result });
     controller = null;
     return result;
