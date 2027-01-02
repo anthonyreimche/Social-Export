@@ -13,6 +13,8 @@ Right-click photos in the Library and choose **Share…**, or click the
 **Share** button in the top bar. The top-bar button shares the selected
 photos, or the photo open in Develop.
 
+![The Share window: the photo on the left, and on the right the destination, a border or a crop, the folder, and the buttons to save or copy.](media/panel.webp)
+
 Pick a **Destination**, then:
 
 - **Post:** for Bluesky, Mastodon and Pixelfed. Sign in once (see below),

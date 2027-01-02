@@ -1,7 +1,7 @@
 {
   "name": "safelight-social-export",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Social Export for Safelight: photos sized for each social network, posted to Bluesky, Mastodon and Pixelfed.",
   "type": "module",
   "scripts": {
